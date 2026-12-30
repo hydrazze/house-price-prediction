@@ -5,7 +5,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 
 config = {
     'seed': 42,
-    'model_name': 'LinearRegression',
+    'model_name': 'CatBoostRegressor',
     'metric': 'neg_root_mean_squared_error',
 
     'paths': {
@@ -21,8 +21,75 @@ config = {
     
     'models': {
         'LinearRegression': {
+            'n_jobs': -1, 
+        },
+        'Ridge': {
+            'alpha': 1.0,
+            'max_iter': 10000,
+            'random_state': '${seed}'
+        },
+        'Lasso': {
+            'alpha': 0.001,
+            'max_iter': 10000,
+            'random_state': '${seed}'
+        },
+        'ElasticNet': {
+            'alpha': 0.001,
+            'l1_ratio': 0.5,
+            'max_iter': 10000,
+            'random_state': '${seed}'
+        },
+        'KNeighborsRegressor': {
+            'n_neighbors': 5,
+            'weights': 'uniform',
+            'metric': 'minkowski',
+            'p': 2,
+            'n_jobs': -1
+        },
+        'DecisionTreeRegressor': {
+            'max_depth': None,
+            'min_samples_split': 2,
+            'min_samples_leaf': 1,
+            'random_state': '${seed}'
+        },
+        'RandomForestRegressor': {
+            'n_estimators': 200,
+            'max_depth': None,
+            'min_samples_split': 2,
+            'min_samples_leaf': 1,
+            'max_features': 1.0,
             'n_jobs': -1,
-            
+            'random_state': '${seed}'
+        },
+        'CatBoostRegressor': {
+            'iterations': 500,
+            'learning_rate': 0.05,
+            'depth': 6,
+            'loss_function': 'RMSE',
+            'verbose': 0,
+            'random_seed': '${seed}'
+        }, 
+        'LGBMRegressor': {
+            'n_estimators': 500,
+            'learning_rate': 0.05,
+            'num_leaves': 31,
+            'max_depth': -1,
+            'min_child_samples': 20,
+            'verbosity': -1,
+            'random_state': '${seed}',
+            'n_jobs': -1
+        },
+        'XGBRegressor': {
+            'n_estimators': 500,
+            'learning_rate': 0.05,
+            'max_depth': 6,
+            'min_child_weight': 1,
+            'subsample': 0.8,
+            'colsample_bytree': 0.8,
+            'reg_lambda': 1.0,
+            'objective': 'reg:squarederror',
+            'random_state': '${seed}',
+            'n_jobs': -1
         }
     },
     

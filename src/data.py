@@ -25,5 +25,5 @@ def load_data(cfg):
     X_test[feat_nan] = X_test[feat_nan].fillna('None')
     
     y_train = np.log1p(y_train)
-    
+
     return X_train, y_train, X_test, test_pass_id
