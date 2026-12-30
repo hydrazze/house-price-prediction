@@ -62,22 +62,29 @@ config = {
             'random_state': '${seed}'
         },
         'CatBoostRegressor': {
-            'iterations': 500,
-            'learning_rate': 0.05,
+            'iterations': 755,
+            'learning_rate': 0.034,
             'depth': 6,
             'loss_function': 'RMSE',
             'verbose': 0,
-            'random_seed': '${seed}'
+            'random_seed': '${seed}',
+            'bagging_temperature': 0.55,
+            'random_strength': 1,
+            'l2_leaf_reg': 2.6
         }, 
         'LGBMRegressor': {
-            'n_estimators': 500,
-            'learning_rate': 0.05,
-            'num_leaves': 31,
-            'max_depth': -1,
-            'min_child_samples': 20,
+            'n_estimators': 995,
+            'learning_rate': 0.018,
+            'num_leaves': 46,
+            'max_depth': 5,
+            'min_child_samples': 16,
             'verbosity': -1,
             'random_state': '${seed}',
-            'n_jobs': -1
+            'n_jobs': -1,
+            'reg_alpha': 0.0,
+            'reg_lambda': 0.0,
+            'subsample': 0.81,
+            'colsample_bytree': 0.76
         },
         'XGBRegressor': {
             'n_estimators': 500,
@@ -90,6 +97,108 @@ config = {
             'objective': 'reg:squarederror',
             'random_state': '${seed}',
             'n_jobs': -1
+        }
+    },
+    
+    
+'feature_engineering': {
+        'enabled': True,
+
+        'TotalSF': {
+            'enabled': True,
+            'name': 'TotalSF',
+            'num_feat': True,
+            'cat_feat': False,
+            'ord_feat': False
+        },
+
+        'TotalBathrooms': {
+            'enabled': True,
+            'name': 'TotalBathrooms',
+            'num_feat': True,
+            'cat_feat': False,
+            'ord_feat': False
+        },
+
+        'TotalPorchSF': {
+            'enabled': True,
+            'name': 'TotalPorchSF',
+            'num_feat': True,
+            'cat_feat': False,
+            'ord_feat': False
+        },
+
+        'HouseAge': {
+            'enabled': True,
+            'name': 'HouseAge',
+            'num_feat': True,
+            'cat_feat': False,
+            'ord_feat': False
+        },
+
+        'RemodAge': {
+            'enabled': True,
+            'name': 'RemodAge',
+            'num_feat': True,
+            'cat_feat': False,
+            'ord_feat': False
+        },
+
+        'GarageAge': {
+            'enabled': True,
+            'name': 'GarageAge',
+            'num_feat': True,
+            'cat_feat': False,
+            'ord_feat': False
+        },
+
+        'HasGarage': {
+            'enabled': True,
+            'name': 'HasGarage',
+            'num_feat': True,
+            'cat_feat': False,
+            'ord_feat': False
+        },
+
+        'HasPool': {
+            'enabled': True,
+            'name': 'HasPool',
+            'num_feat': True,
+            'cat_feat': False,
+            'ord_feat': False
+        }
+    },
+    
+    'dnn': {
+        'architecture': {
+            'hidden_dims': [64, 32],
+            'output_dim': 1,
+            'activation': 'ReLU',
+            'batch_norm': True,
+            'dropout': 0.0
+        },
+        'training': {
+            'batch_size': 32,
+            'epochs': 30,
+            'loss_fn': 'MSELoss',
+
+            'optimizer': 'Adam',
+
+            'optimizers': {
+                'Adam': {
+                    'lr': 0.001,
+                    'weight_decay': 0.0
+                },
+                'AdamW': {
+                    'lr': 0.001,
+                    'weight_decay': 0.01
+                },
+                'SGD': {
+                    'lr': 0.01,
+                    'momentum': 0.0,
+                    'weight_decay': 0.0
+                }
+            }
         }
     },
     
@@ -114,17 +223,22 @@ config = {
             'GarageYrBlt', 'YrSold'
         ],
         'categorical_features': [
-            'MSSubClass', 'MSZoning', 'Street', 'Alley', 'LandContour',
-            'LotConfig', 'Neighborhood', 'Condition1', 'Condition2', 'BldgType',
-            'HouseStyle', 'RoofStyle', 'RoofMatl', 'Exterior1st', 'Exterior2nd',
-            'MasVnrType', 'Foundation', 'Heating', 'CentralAir', 'Electrical',
-            'GarageType', 'MiscFeature', 'SaleType', 'MoSold', 'SaleCondition',
-            'BsmtQual', 'GarageFinish', 'KitchenQual', 'ExterQual', 'LotShape',
-            
-            'OverallQual', 'OverallCond', 'ExterCond', 'BsmtCond', 
-            'HeatingQC', 'FireplaceQu', 'GarageQual', 'GarageCond',
-            'PoolQC', 'Utilities', 'LandSlope', 'BsmtExposure',
-            'BsmtFinType1', 'BsmtFinType2', 'Functional', 'PavedDrive', 'Fence'
+            'MSSubClass', 'MSZoning', 'Street', 'Alley', 
+            'LandContour', 'LotConfig', 'Neighborhood', 
+            'Condition1', 'Condition2', 'BldgType', 
+            'HouseStyle', 'RoofStyle', 'RoofMatl', 
+            'Exterior1st', 'Exterior2nd', 'MasVnrType', 
+            'Foundation', 'Heating', 'CentralAir', 'Electrical', 
+            'GarageType', 'MiscFeature', 'SaleType', 'MoSold', 'SaleCondition'
+        ],
+        'ordinal_features': [
+            'OverallQual', 'OverallCond',
+            'ExterQual', 'ExterCond', 'BsmtQual',
+            'BsmtCond', 'BsmtExposure', 'BsmtFinType1',
+            'BsmtFinType2', 'HeatingQC', 'KitchenQual',
+            'FireplaceQu', 'GarageQual', 'GarageCond', 'GarageFinish',
+            'PoolQC', 'Utilities', 'LandSlope',
+            'LotShape', 'Functional', 'PavedDrive', 'Fence'
         ]
     }
 }

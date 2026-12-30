@@ -10,8 +10,9 @@ def validation(cfg, pipeline, X, y):
                     cv=cv, 
                     scoring=cfg.metric,
                     n_jobs=1,
-                    error_score='raise'
+                    error_score='raise',
+                    return_estimator=True
                   )
     cross_score = results['test_score']
     
-    return -cross_score.mean(), cross_score.std()
+    return -cross_score.mean(), cross_score.std(), results['estimator']
