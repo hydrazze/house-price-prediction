@@ -7,6 +7,7 @@ config = {
     'seed': 42,
     'model_name': 'CatBoostRegressor',
     'metric': 'neg_root_mean_squared_error',
+    'experiment_type': 'ensemble',
 
     'paths': {
         'train': str(ROOT_DIR / 'data' / 'train.csv'),
@@ -169,34 +170,55 @@ config = {
         }
     },
     
-    'dnn': {
+
+'ensemble': {
+        'method': 'VotingRegressor',
+
+        'models': [
+            'CatBoostRegressor',
+            'LGBMRegressor'
+            #'XGBRegressor'
+            #'RandomForestRegressor'
+        ],
+
+        'weights': [3, 1],
+
+        'cv': 5,
+
+        'final_estimator_alpha': 1.0
+},
+
+'dnn': {
         'architecture': {
-            'hidden_dims': [64, 32],
+            'hidden_dims': [128, 64, 32],
             'output_dim': 1,
             'activation': 'ReLU',
             'batch_norm': True,
-            'dropout': 0.0
+            'dropout': 0.2
         },
+
         'training': {
             'batch_size': 32,
-            'epochs': 30,
-            'loss_fn': 'MSELoss',
-
+            'epochs': 200,
+            'loss_fn': 'HuberLoss',
             'optimizer': 'Adam',
-
+            'patience': 25,
+            'min_delta': 0.00001,
             'optimizers': {
                 'Adam': {
                     'lr': 0.001,
-                    'weight_decay': 0.0
+                    'weight_decay': 0.0001
                 },
+
                 'AdamW': {
                     'lr': 0.001,
                     'weight_decay': 0.01
                 },
+
                 'SGD': {
                     'lr': 0.01,
-                    'momentum': 0.0,
-                    'weight_decay': 0.0
+                    'momentum': 0.9,
+                    'weight_decay': 0.0001
                 }
             }
         }

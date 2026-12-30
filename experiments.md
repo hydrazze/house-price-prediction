@@ -1,80 +1,126 @@
-# Experiments
+# Experiments – House Prices Prediction
 
-## Evaluation
+## 1. Baseline Models
 
-- **Dataset:** House Prices - Advanced Regression Techniques
-- **Target:** `SalePrice`, transformed using `np.log1p`
-- **Validation:** 5-Fold Cross-Validation (`KFold`, shuffle=True, random_state=42)
-- **Metric:** RMSE on log-transformed target
-- **Feature Engineering:** Config-driven
+Target: `SalePrice`, transformed using `np.log1p()`.
 
-## Baseline Models
+Evaluation: 5-Fold KFold Cross-Validation, shuffled, `random_state=42`.
 
-| Experiment | Model | RMSE (log) | Std |
+Metric: RMSE in log space.
+
+| ID | Model | RMSE (log) |
+|---|---|---:|
+| EXP-001 | DummyRegressor | 0.6162 |
+| EXP-002 | LinearRegression | 0.153929 |
+| EXP-003 | Ridge | 0.148624 |
+| EXP-004 | Lasso | 0.146089 |
+| EXP-005 | ElasticNet | 0.144259 |
+| EXP-006 | KNeighborsRegressor | 0.181123 |
+| EXP-007 | DecisionTreeRegressor | 0.223003 |
+| EXP-008 | RandomForestRegressor | 0.145232 |
+| EXP-009 | CatBoostRegressor | 0.128378 |
+| EXP-010 | LightGBM | 0.140431 |
+| EXP-011 | XGBoost | 0.135911 |
+
+## 2. Hyperparameter Tuning
+
+| ID | Model | RMSE (log) |
+|---|---|---:|
+| EXP-012 | CatBoost | 0.126381 |
+| EXP-013 | LightGBM | 0.133193 |
+| EXP-014 | XGBoost | 0.138556 |
+
+## 3. Feature Engineering
+
+Implemented additional features:
+
+- `TotalSF`
+- `TotalBathrooms`
+- `TotalPorchSF`
+- `HouseAge`
+- `RemodAge`
+- `GarageAge`
+- `HasGarage`
+- `HasPool`
+
+Feature engineering and further model experiments were conducted in EXP-014–EXP-026.
+
+| ID | Model | RMSE (log) | Std |
 |---|---|---:|---:|
-| EXP-001 | Linear Regression | 0.153929 | 0.040953 |
-| EXP-002 | Ridge | 0.148624 | 0.040738 |
-| EXP-003 | Lasso | 0.146089 | 0.043751 |
-| EXP-004 | ElasticNet | 0.144259 | 0.042440 |
-| EXP-005 | KNeighborsRegressor | 0.181123 | 0.013410 |
-| EXP-006 | DecisionTreeRegressor | 0.223003 | 0.024387 |
-| EXP-007 | RandomForestRegressor | 0.145232 | 0.015342 |
-| EXP-008 | CatBoostRegressor | 0.128378 | 0.018502 |
-| EXP-009 | LGBMRegressor | 0.140431 | 0.016285 |
-| EXP-010 | XGBRegressor | 0.135911 | 0.018468 |
+| EXP-025 | CatBoostRegressor | **0.122945** | 0.015562 |
 
-## Hyperparameter Tuning
+EXP-025 became the best individual model result.
 
-Optuna was used to optimize CatBoost, LightGBM and XGBoost hyperparameters.
+## 4. Deep Learning — DNN
 
-| Experiment | Model | RMSE (log) | Std |
+Implemented an MLP using PyTorch.
+
+Architecture and training components:
+- Batch Normalization
+- Dropout
+- Configurable activation functions
+- Adam, AdamW and SGD optimizers
+- Configurable loss functions
+- Early Stopping
+- Target scaling inside each CV fold
+
+| ID | Experiment | RMSE (log) | Std |
 |---|---|---:|---:|
-| EXP-011 | CatBoostRegressor | 0.126381 | 0.019268 |
-| EXP-012 | LGBMRegressor | 0.133193 | 0.017310 |
-| EXP-013 | XGBRegressor | 0.138556 | 0.018125 |
+| DNN-001 | Initial model, without target scaling | 0.238218 | 0.024776 |
+| DNN-002 | Target StandardScaler | 0.141208 | 0.033662 |
+| DNN-003 | Learning rate = 0.0003 | 0.145386 | 0.035221 |
+| DNN-004 | Dropout = 0.0 | 0.148387 | 0.036824 |
+| DNN-005 | Dropout = 0.2 | **0.137807** | 0.031273 |
+| DNN-006 | Hidden dimensions = [256, 128, 64] | 0.141429 | 0.027777 |
+| DNN-007 | [256, 128, 64], Dropout = 0.2 | 0.139991 | 0.031799 |
+| DNN-008 | Weight decay = 0.001 | 0.148374 | 0.037929 |
+| DNN-009 | Batch size = 64 | 0.148575 | 0.027978 |
+| DNN-010 | GELU activation | 0.138610 | 0.029312 |
+| DNN-011 | HuberLoss | **0.137343** | 0.036282 |
+| DNN-012 | AdamW optimizer | 0.138412 | 0.037082 |
 
-CatBoost achieved the best result after hyperparameter tuning.
+Best DNN configuration: DNN-011.
 
-## Feature Engineering
+## 5. Ensemble Learning
 
-The following features were tested:
+Implemented:
+- VotingRegressor
+- Weighted VotingRegressor
+- StackingRegressor with Ridge as the final estimator
 
-- `TotalSF` — total house area.
-- `TotalBathrooms` — total number of bathrooms, including half bathrooms.
-- `TotalPorchSF` — combined porch and deck area.
-- `HouseAge` — house age at the time of sale.
-- `RemodAge` — years since the last remodeling.
-- `GarageAge` — garage age at the time of sale.
-- `HasGarage` — garage availability indicator.
-- `HasPool` — pool availability indicator.
+### VotingRegressor
 
-| Experiment | Description | RMSE (log) | Std |
-|---|---|---:|---:|
-| EXP-014 | All engineered features | 0.123855 | 0.018254 |
-| EXP-015 | TotalSF | 0.124094 | 0.015313 |
-| EXP-016 | TotalBathrooms | 0.127034 | 0.017560 |
-| EXP-017 | TotalPorchSF | 0.126188 | 0.018044 |
-| EXP-018 | HouseAge | 0.127204 | 0.018612 |
-| EXP-019 | RemodAge | 0.126616 | 0.017618 |
-| EXP-020 | GarageAge | 0.127096 | 0.017485 |
-| EXP-021 | HasGarage | 0.126972 | 0.019397 |
-| EXP-022 | HasPool | 0.127216 | 0.019505 |
-| EXP-023 | TotalPorchSF + TotalSF | 0.125185 | 0.016904 |
-| EXP-024 | All engineered features with separated feature types | 0.122988 | 0.016908 |
-| EXP-025 | Explicit ordinal category ordering | **0.122945** | **0.015562** |
-| EXP-026 | Feature removal experiment | 0.124334 | 0.017479 |
+| ID | Models | Weights | RMSE (log) | Std |
+|---|---|---|---:|---:|
+| ENS-001 | CatBoost + LightGBM | [1, 1] | 0.123094 | 0.017314 |
+| ENS-002 | CatBoost + XGBoost | [1, 1] | 0.124207 | 0.018682 |
+| ENS-003 | CatBoost + LightGBM + XGBoost | [1, 1, 1] | 0.124323 | 0.018713 |
+| ENS-004 | CatBoost + LightGBM + XGBoost + RF | [1, 1, 1, 1] | 0.126396 | 0.018956 |
+| ENS-005 | CatBoost + LightGBM | [2, 1] | 0.122370 | 0.016803 |
+| ENS-006 | CatBoost + LightGBM | **[3, 1]** | **0.122262** | 0.016517 |
+| ENS-007 | CatBoost + LightGBM | [4, 1] | 0.122277 | 0.016336 |
 
-## Best Result
+### StackingRegressor
 
-**Best model:** CatBoostRegressor
+| ID | Models | Final estimator | RMSE (log) | Std |
+|---|---|---|---:|---:|
+| ENS-008 | CatBoost + LightGBM + XGBoost | Ridge (alpha=1.0) | 0.122885 | 0.018412 |
+| ENS-009 | CatBoost + LightGBM | Ridge (alpha=1.0) | 0.122417 | 0.017282 |
 
-**Best experiment:** EXP-025
+## 6. Final Results
 
-- **RMSE (log):** 0.122945
-- **Std:** 0.015562
+| Model | Best RMSE (log) |
+|---|---:|
+| CatBoost | 0.122945 |
+| DNN | 0.137343 |
+| StackingRegressor | 0.122417 |
+| **Weighted VotingRegressor** | **0.122262** |
 
-The final configuration includes:
-- Optimized CatBoost hyperparameters.
-- Config-driven Feature Engineering.
-- Explicit ordinal category ordering.
-- Numerical, categorical and ordinal feature separation.
+Best overall experiment: **ENS-006**.
+
+Configuration:
+- Method: `VotingRegressor`
+- Models: `CatBoostRegressor`, `LGBMRegressor`
+- Weights: `[3, 1]`
+
+The ensemble achieved a lower cross-validation RMSE than the best individual model.
